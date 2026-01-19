@@ -1,0 +1,69 @@
+---
+import "../styles/main.css";
+---
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="viewport" content="width=device-width" />
+        <meta name="generator" content={Astro.generator} />
+        <title>Astro</title>
+
+        <script is:inline>
+            const theme = (() => {
+                if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+                    return localStorage.getItem('theme');
+                }
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    return 'dark';
+                }
+                return 'light';
+            })();
+          
+            if (theme === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+            
+            window.localStorage.setItem('theme', theme);
+        </script>
+    </head>
+    <body>
+        <nav>
+            <button id="themeToggle" aria-label="Toggle Theme">
+                <span class="sun">☀️</span>
+                <span class="moon">🌙</span>
+            </button>
+        </nav>
+
+        <slot />
+
+        <script>
+            const handleToggleClick = () => {
+                const element = document.documentElement;
+                const isDark = element.getAttribute("data-theme") === "dark";
+                const newTheme = isDark ? "light" : "dark";
+                
+                element.setAttribute("data-theme", newTheme);
+                localStorage.setItem("theme", newTheme);
+            };
+
+            document.getElementById("themeToggle")?.addEventListener("click", handleToggleClick);
+        </script>
+    </body>
+</html>
+
+<style>
+    /* Simple CSS to hide/show icons based on theme */
+    #themeToggle {
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-size: 1.5rem;
+    }
+    
+    :root[data-theme='light'] .moon { display: none; }
+    :root[data-theme='dark'] .sun { display: none; }
+</style>
