@@ -7,23 +7,38 @@ interface FileUploadProps {
     setFocalPoint?: boolean;
     focalXName?: string;
     focalYName?: string;
-    artistNameName?: string; // New prop
-    artistURLName?: string;  // New prop
+    artistNameName?: string;
+    artistURLName?: string;
+    initialImage?: string | null;
+    initialAlt?: string | null;
+    initialFocalX?: number | null;
+    initialFocalY?: number | null;
+    initialArtistName?: string | null;
+    initialArtistURL?: string | null;
 }
 
-const FileUpload = ({ 
-    imageName, 
+const FileUpload = ({
+    imageName,
     imageAltName,
-    setFocalPoint = false, 
-    focalXName, 
+    setFocalPoint = false,
+    focalXName,
     focalYName,
     artistNameName,
-    artistURLName
+    artistURLName,
+    initialImage,
+    initialAlt,
+    initialFocalX,
+    initialFocalY,
+    initialArtistName,
+    initialArtistURL
 }: FileUploadProps) => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [preview, setPreview] = useState<string | null>(null);
+    const [preview, setPreview] = useState<string | null>(initialImage || null);
 
-    const [focalPoint, setFocalPointCoords] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
+    const [focalPoint, setFocalPointCoords] = useState<{ x: number; y: number }>({
+        x: initialFocalX ?? 50,
+        y: initialFocalY ?? 50
+    });
     const imgRef = useRef<HTMLImageElement>(null);
     const isFocalPointEnabled = setFocalPoint && focalXName && focalYName;
 
@@ -88,21 +103,23 @@ const FileUpload = ({
                 }
             </div>
         )}
-        <TextInput label='Image Alt' name={imageAltName} placeholder='A descriptive alt text for the image' error='' maxLength={150}/>
+        <TextInput label='Image Alt' name={imageAltName} placeholder='A descriptive alt text for the image' error='' maxLength={150} value={initialAlt || ''}/>
         {artistNameName && (
-            <TextInput 
-                label="Artist Name" 
-                name={artistNameName} 
+            <TextInput
+                label="Artist Name"
+                name={artistNameName}
                 placeholder="e.g. Jane Doe"
                 error=''
+                value={initialArtistName || ''}
             />
         )}
         {artistURLName && (
-            <TextInput 
-                label="Artist URL" 
-                name={artistURLName} 
+            <TextInput
+                label="Artist URL"
+                name={artistURLName}
                 placeholder="https://..."
                 error=''
+                value={initialArtistURL || ''}
             />
         )}
     </div>;

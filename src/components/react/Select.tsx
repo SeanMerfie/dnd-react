@@ -1,4 +1,3 @@
-
 interface SelectProps {
     id: string;
     name: string;
@@ -13,8 +12,8 @@ const Select = (props: SelectProps) => {
     return (
         <fieldset className="fieldset">
             <legend className="fieldset-legend">{props.label}</legend>
-            <select id={props.id} name={props.name} defaultValue={props.defaultValue} className="select">
-                <option disabled={true}>{props.placeholder}</option>
+            <select id={props.id} name={props.name} defaultValue={props.defaultValue} className="select w-full">
+                <option value="none" disabled={true}>{props.placeholder}</option>
                 {props.options.map((option) => (
                     <option key={option.value} value={option.value}>{option.label}</option>
                 ))}

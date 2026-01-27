@@ -1,0 +1,85 @@
+---
+import Layout from '@layouts/Layout.astro';
+import { getSystemsWithCampaigns, deleteSystem } from '@actions/systems';
+import { actions } from 'astro:actions';
+
+const result = Astro.getActionResult(actions.systems.deleteSystem);
+
+if (result && !result.error) {
+    return Astro.redirect('/systems');
+}
+
+const data = await getSystemsWithCampaigns();
+
+// Group campaigns by system
+const systemsMap = new Map<number, {
+    systemId: number,
+    systemSlug: string,
+    systemName: string,
+    campaignCount: number,
+    campaigns: Array<{ id: number | null, slug: string | null, name: string | null }>
+}>();
+
+for (const row of data) {
+    if (!systemsMap.has(row.systemId)) {
+        systemsMap.set(row.systemId, {
+            systemId: row.systemId,
+            systemSlug: row.systemSlug,
+            systemName: row.systemName,
+            campaignCount: row.campaignCount,
+            campaigns: []
+        });
+    }
+    if (row.campaignId) {
+        systemsMap.get(row.systemId)!.campaigns.push({
+            id: row.campaignId,
+            slug: row.campaignSlug,
+            name: row.campaignName
+        });
+    }
+}
+
+const systems = Array.from(systemsMap.values());
+---
+<Layout>
+    <h1 class="text-2xl font-bold mb-4">Systems</h1>
+
+    <div class="flex flex-col gap-2">
+        {systems.map((system) => (
+            <details class="collapse bg-base-100 border-base-300 border" open>
+                <summary class="collapse-title font-semibold flex justify-between items-center bg-base-200">
+                    <a href={`/systems/${system.systemId}`} class="link link-hover">
+                        {system.systemName}
+                    </a>
+                    <div class="flex items-center gap-2">
+                        <span class="badge badge-neutral">{system.campaignCount}</span>
+                        <form method="POST" action={actions.systems.deleteSystem}>
+                            <input type="hidden" name="id" value={system.systemId} />
+                            <button 
+                                type="submit" 
+                                class="btn btn-error btn-xs" 
+                                onclick="return confirm('Are you sure?')">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </summary>
+                <div class="collapse-content text-sm py-2">
+                    {system.campaigns.length > 0 ? (
+                        <ul class="list-disc list-inside">
+                            {system.campaigns.map((campaign) => (
+                                <li>
+                                    <a href={`/campaigns/${campaign.id}`} class="link link-hover">
+                                        {campaign.name}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p class="text-base-content/60">No campaigns yet</p>
+                    )}
+                </div>
+            </details>
+        ))}
+    </div>
+</Layout>

@@ -1,0 +1,14 @@
+---
+export const prerender = false
+import Layout from '@layouts/Layout.astro';
+import { SessionForm } from '@components/react/SessionForm';
+import { actions } from 'astro:actions';
+
+const { id } = Astro.params;
+const { data: initialData, error } = await Astro.callAction(actions.sessions.getSessionById, { id: Number(id) });
+
+---
+<Layout>
+	<h1>Edit Session</h1>
+	<SessionForm initialData={initialData} client:only="react" />
+</Layout>

@@ -2,7 +2,7 @@ import {useState, type ComponentPropsWithRef, type ChangeEvent} from 'react';
 
 interface TextInputProps extends ComponentPropsWithRef<'input'> {
   label: string;
-  error: string;
+  error?: string;
   datalist?: Array<string>;
 }
 

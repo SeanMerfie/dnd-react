@@ -1,8 +1,8 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import {CampaignForm} from '../components/react/CampaignForm';
+import Layout from '@layouts/Layout.astro';
+import CampaignForm from '@components/react/CampaignForm';
 ---
 <Layout>
 	<h1>Astro</h1>
-	<CampaignForm initialData={{}} client:only="react" />
+	<CampaignForm client:only="react" />
 </Layout>

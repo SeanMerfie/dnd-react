@@ -1,0 +1,8 @@
+---
+import Layout from '@layouts/Layout.astro';
+import { SessionForm } from '@components/react/SessionForm';
+---
+<Layout>
+	<h1>New Session</h1>
+	<SessionForm client:only="react" />
+</Layout>

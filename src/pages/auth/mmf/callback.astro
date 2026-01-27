@@ -1,0 +1,86 @@
+---
+import Layout from '@layouts/Layout.astro';
+---
+
+<Layout>
+  <div class="callback-container">
+    <div id="loading">
+      <span class="loading loading-spinner loading-lg"></span>
+      <p>Processing login...</p>
+    </div>
+    <div id="error" style="display: none;">
+      <p class="text-error">Authentication failed</p>
+      <p id="error-message"></p>
+      <a href="/api/auth/login" class="btn btn-primary">Try Again</a>
+    </div>
+    <div id="success" style="display: none;">
+      <p class="text-success">Login successful!</p>
+      <p>Redirecting...</p>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import { actions } from 'astro:actions';
+
+  async function handleCallback() {
+    const loading = document.getElementById('loading');
+    const error = document.getElementById('error');
+    const errorMessage = document.getElementById('error-message');
+    const success = document.getElementById('success');
+
+    // Parse the URL fragment (implicit flow returns token in hash)
+    const hash = window.location.hash.substring(1);
+    const params = new URLSearchParams(hash);
+
+    const accessToken = params.get('access_token');
+    const expiresIn = params.get('expires_in');
+    const tokenType = params.get('token_type');
+
+    if (!accessToken) {
+      loading!.style.display = 'none';
+      error!.style.display = 'block';
+      errorMessage!.textContent = 'No access token received';
+      return;
+    }
+
+    try {
+      const { error: actionError } = await actions.auth.storeToken({
+        provider: 'myminifactory',
+        accessToken,
+        expiresIn: expiresIn ? parseInt(expiresIn, 10) : null,
+        tokenType: tokenType || 'Bearer',
+      });
+
+      if (actionError) {
+        throw new Error(actionError.message);
+      }
+
+      loading!.style.display = 'none';
+      success!.style.display = 'block';
+
+      // Redirect after a brief delay
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 1500);
+    } catch (err) {
+      loading!.style.display = 'none';
+      error!.style.display = 'block';
+      errorMessage!.textContent = err instanceof Error ? err.message : 'Unknown error';
+    }
+  }
+
+  handleCallback();
+</script>
+
+<style>
+  .callback-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 50vh;
+    text-align: center;
+    gap: 1rem;
+  }
+</style>

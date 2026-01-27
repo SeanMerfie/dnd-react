@@ -1,48 +1,49 @@
-import { sqliteTable, text, integer, primaryKey } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 
-export const campaigns = sqliteTable('campaigns', {
+export const campaigns = sqliteTable('content_campaigns', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  contentType: text('content_type').default('campaign').notNull(),
   slug: text('slug').notNull().unique(),
   title: text('title').notNull(),
   subtitle: text('subtitle'),
-  systemid: integer('system_id').references(() => system.id).notNull(),
+  systemId: integer('system_id').references(() => system.id).notNull(),
   content: text('content').notNull(),
   hiddenContent: text('hidden_content'),
-  coverImage: text('cover_image'),
-  imageAlt: text('image_alt'),
-  imageFocalX: integer('image_focal_x'), 
-  imageFocalY: integer('image_focal_y'), 
-  imageArtist: text('image_artist'),
-  imageArtistUrl: text('image_artist_url'),
   published: integer('published', { mode: 'boolean' }).default(false).notNull(),
   createdAt: text('created_at')
     .default(sql`(CURRENT_TIMESTAMP)`)
     .notNull(),
   updatedAt: text('updated_at')
-    .$onUpdate(() => new Date().toISOString()), 
-  publishedAt: text('published_at'), 
+    .$onUpdate(() => new Date().toISOString()),
+  publishedAt: text('published_at'),
+  status: text('status').default('active').notNull(),
 });
 
-export const tags = sqliteTable('tags', {
+export const sessions = sqliteTable('content_sessions', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  tag: text('tag').notNull().unique(),
+  contentType: text('content_type').default('session').notNull(),
   slug: text('slug').notNull().unique(),
+  campaignId: integer('campaign_id').references(() => campaigns.id).notNull(),
+  title: text('title').notNull(),
+  subtitle: text('subtitle'),
+  sessionDate: text('session_date'),
+  content: text('content').notNull(),
+  hiddenContent: text('hidden_content'),
+  published: integer('published', { mode: 'boolean' }).default(false).notNull(),
+  createdAt: text('created_at')
+    .default(sql`(CURRENT_TIMESTAMP)`)
+    .notNull(),
+  updatedAt: text('updated_at')
+    .$onUpdate(() => new Date().toISOString()),
+  publishedAt: text('published_at'),
 });
 
-export const system = sqliteTable('system', {
+export const system = sqliteTable('content_system', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   name: text('name').notNull().unique(),
   slug: text('slug').notNull().unique(),
 });
-
-export const contentTags = sqliteTable('content_tags', {
-  contentId: integer('content_id').notNull(),
-  contentType: text('content_type').notNull(),
-  tagId: integer('tag_id').references(() => tags.id).notNull(),
-}, (table) => [
-    primaryKey({ columns: [table.contentId, table.contentType, table.tagId] }),
-]);
 
 export const contentAlias = sqliteTable('content_alias', {
   slug: text('slug').primaryKey(),

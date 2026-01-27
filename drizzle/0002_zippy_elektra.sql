@@ -1,0 +1,1 @@
+ALTER TABLE `campaigns` ADD `hidden_content` text;

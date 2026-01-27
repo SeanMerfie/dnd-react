@@ -1,8 +1,10 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@plugin "daisyui" {
+  themes: retro --default, dracula --prefersdark;
+}
 @import "@milkdown/crepe/theme/common/style.css";
 @import "@milkdown/crepe/theme/frame.css";
-[data-theme='dark'] {
+[data-theme='dracula'] {
   @import "@milkdown/crepe/theme/frame-dark.css";
 }
 

@@ -1,5 +1,7 @@
 ---
 import "../styles/main.css";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import Breadcrumb from "../components/Breadcrumb.astro";
 ---
 
 <html lang="en">
@@ -16,54 +18,105 @@ import "../styles/main.css";
                     return localStorage.getItem('theme');
                 }
                 if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    return 'dark';
+                    return 'dracula';
                 }
-                return 'light';
+                return 'retro';
             })();
-          
-            if (theme === 'light') {
-                document.documentElement.setAttribute('data-theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-            
+
+            document.documentElement.setAttribute('data-theme', theme);
             window.localStorage.setItem('theme', theme);
         </script>
     </head>
     <body>
-        <nav>
-            <button id="themeToggle" aria-label="Toggle Theme">
-                <span class="sun">☀️</span>
-                <span class="moon">🌙</span>
-            </button>
-        </nav>
+        <div class="app-layout">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>DnD Admin</h2>
+                </div>
+                <nav class="sidebar-nav">
+                    <!-- Nav items to be added later -->
+                </nav>
+            </aside>
 
-        <slot />
+            <div class="main-wrapper">
+                <header class="header">
+                    <div class="header-content">
+                        <Breadcrumb />
+                    </div>
+                    <div class="header-actions">
+                        <div id="header-actions-portal"></div>
+                        <ThemeToggle />
+                    </div>
+                </header>
 
-        <script>
-            const handleToggleClick = () => {
-                const element = document.documentElement;
-                const isDark = element.getAttribute("data-theme") === "dark";
-                const newTheme = isDark ? "light" : "dark";
-                
-                element.setAttribute("data-theme", newTheme);
-                localStorage.setItem("theme", newTheme);
-            };
-
-            document.getElementById("themeToggle")?.addEventListener("click", handleToggleClick);
-        </script>
+                <main class="main-content">
+                    <slot />
+                </main>
+            </div>
+        </div>
     </body>
 </html>
 
 <style>
-    /* Simple CSS to hide/show icons based on theme */
-    #themeToggle {
-        border: none;
-        background: none;
-        cursor: pointer;
-        font-size: 1.5rem;
+    .app-layout {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        height: 100vh;
+        overflow: hidden;
     }
-    
-    :root[data-theme='light'] .moon { display: none; }
-    :root[data-theme='dark'] .sun { display: none; }
+
+    .sidebar {
+        background-color: var(--b2, oklch(var(--b2)));
+        border-right: 1px solid var(--b3, oklch(var(--b3)));
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    .sidebar-header {
+        padding: 1rem;
+        border-bottom: 1px solid var(--b3, oklch(var(--b3)));
+    }
+
+    .sidebar-header h2 {
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    .sidebar-nav {
+        flex: 1;
+        padding: 1rem;
+    }
+
+    .main-wrapper {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 1.5rem;
+        background-color: var(--b1, oklch(var(--b1)));
+        border-bottom: 1px solid var(--b3, oklch(var(--b3)));
+        flex-shrink: 0;
+    }
+
+    .header-content {
+        flex: 1;
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .main-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.5rem;
+    }
 </style>
